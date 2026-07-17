@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Task Manager</title>
+</head>
+<body style="font-family: Arial, sans-serif; padding: 20px;">
+    <h2>Cloud-Powered Task Manager</h2>
+    <input type="text" id="taskInput" placeholder="Enter new task..." style="padding: 5px; width: 200px;">
+    <button onclick="addTask()" style="padding: 5px 10px; cursor: pointer;">Add Task</button>
+    
+    <ul id="taskList" style="margin-top: 20px;"></ul>
+
+    <script>
+        async function loadTasks() {
+            const res = await fetch('/tasks');
+            const tasks = await res.json();
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.innerText = task.text;
+                li.style.margin = "5px 0";
+                list.appendChild(li);
+            });
+        }
+
+        async function addTask() {
+            const text = document.getElementById('taskInput').value;
+            if (!text) return;
+            await fetch('/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text })
+            });
+            document.getElementById('taskInput').value = '';
+            loadTasks();
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>
